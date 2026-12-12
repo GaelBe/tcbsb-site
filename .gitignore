@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.python-version
+
+# Outils
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Django
+/db.sqlite3
+/media/
+/staticfiles/
+
+# Environnement (secrets, configuration locale)
+.env
+*.local/
+
+# Éditeurs / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
