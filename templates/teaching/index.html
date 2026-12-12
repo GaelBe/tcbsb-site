@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Enseignement · {{ club.name }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_header.html" with eyebrow="Enseignement" title="L'école de tennis" lead=club.teaching_intro %}
+
+{% if schedule %}
+<section class="section">
+  <div class="container">
+    <h2>Créneaux de cours</h2>
+    <ul class="schedule">
+      {% for slot in schedule %}
+        <li><strong>{{ slot.days }}</strong><span class="hours">{{ slot.hours }}</span><span>{{ slot.audience }}</span>{% if slot.note %}<small>{{ slot.note }}</small>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    <p class="meta">Tarifs et inscriptions : <a href="{% url 'club:index' %}#tarifs">voir les formules</a>.</p>
+  </div>
+</section>
+{% endif %}
+
+{% if coaches %}
+<section class="section section-sand">
+  <div class="container">
+    <h2>{% if coaches|length > 1 %}Les enseignants{% else %}L'enseignant{% endif %}</h2>
+    {% for coach in coaches %}
+      <div class="coach">
+        {% if coach.photo %}<img src="{{ coach.photo.url }}" alt="{{ coach.name }}" class="coach-photo">{% else %}<span class="coach-photo avatar-initials" aria-hidden="true">{{ coach.name|slice:":1" }}</span>{% endif %}
+        <div>
+          <h3>{{ coach.name }}</h3>
+          {% if coach.title %}<p class="meta">{{ coach.title }}</p>{% endif %}
+          {{ coach.bio|linebreaks }}
+          {% if coach.offers_private_lessons %}<p class="badge">Cours particuliers sur demande</p>{% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if club.internships_info %}
+<section class="section">
+  <div class="container"><div class="panel panel-clay"><h2>Stages</h2><p>{{ club.internships_info }}</p></div></div>
+</section>
+{% endif %}
+
+{% include "partials/documents.html" %}
+{% endblock %}

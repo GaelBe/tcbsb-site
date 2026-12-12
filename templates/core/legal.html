@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Mentions légales · {{ club.name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container narrow prose"><h1>Mentions légales</h1>{{ club.legal_notice|linebreaks }}</div></section>
+{% endblock %}

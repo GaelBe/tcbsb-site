@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} · {{ club.name }}{% endblock %}
+{% block description %}{{ article.excerpt|truncatechars:160 }}{% endblock %}
+{% block og_title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+<article class="section">
+  <div class="container narrow">
+    <a class="link-back" href="{% url 'news:index' %}">← Vie du club</a>
+    <time class="meta" datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"j F Y" }}</time>
+    <h1>{{ article.title }}</h1>
+    {% if article.summary %}<p class="lead">{{ article.summary }}</p>{% endif %}
+    {% if article.image %}<img class="article-image" src="{{ article.image.url }}" alt="{{ article.image_alt }}">{% endif %}
+    <div class="prose">{{ article.body|linebreaks }}</div>
+  </div>
+</article>
+{% if others %}
+<section class="section section-sand">
+  <div class="container">
+    <h2>À lire aussi</h2>
+    <div class="card-grid">{% for article in others %}{% include "partials/article_card.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

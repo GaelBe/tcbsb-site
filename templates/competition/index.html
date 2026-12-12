@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Compétition · {{ club.name }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_header.html" with eyebrow="Compétition" title="Équipes et tournois" lead="Les résultats de nos équipes en championnat et en coupes." %}
+
+{% for label, teams in team_groups %}
+<section class="section{% cycle '' ' section-sand' %}">
+  <div class="container">
+    <h2>Équipes {{ label|lower }}</h2>
+    <div class="team-grid">
+      {% for team in teams %}
+        <div class="team-card">
+          <h3>{{ team.name }}</h3>
+          {% if team.captain %}<p class="meta">Capitaine : {{ team.captain }}</p>{% endif %}
+          <table>
+            <thead><tr><th scope="col">Compétition</th><th scope="col">Résultat</th></tr></thead>
+            <tbody>
+              {% for r in team.results.all %}
+                <tr><td>{{ r.competition }}{% if r.season %} <small>{{ r.season }}</small>{% endif %}</td><td>{% if r.is_win %}<span class="badge badge-win">🏆 {{ r.result }}</span>{% else %}{{ r.result|default:"—" }}{% endif %}</td></tr>
+              {% empty %}
+                <tr><td colspan="2" class="empty">Résultats à venir</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endfor %}
+
+{% if tournaments %}
+<section class="section">
+  <div class="container">
+    <h2>Tournois</h2>
+    <div class="team-grid">
+      {% for t in tournaments %}
+        <div class="team-card">
+          <h3>{{ t.name }}</h3>
+          {% if t.period %}<p class="meta">{{ t.period }}</p>{% endif %}
+          {% if t.description %}<p>{{ t.description }}</p>{% endif %}
+          {% if t.results.all %}
+          <table>
+            <thead><tr><th scope="col">Tableau</th><th scope="col">Vainqueur</th><th scope="col">Finaliste</th></tr></thead>
+            <tbody>{% for r in t.results.all %}<tr><td>{{ r.category }}</td><td>{{ r.winner|default:"—" }}</td><td>{{ r.finalist|default:"—" }}</td></tr>{% endfor %}</tbody>
+          </table>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/documents.html" %}
+{% endblock %}
