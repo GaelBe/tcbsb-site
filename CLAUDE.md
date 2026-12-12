@@ -14,3 +14,11 @@ pour les modérateurs). Remplace le site statique <https://bourgsaintbernard-tc.
    identifiants de code (modèles, champs, fonctions) en anglais.
 4. **Branches** : `main` (production) ← `develop` (intégration, par défaut) ← `feature/*`.
    Jamais de push direct sur `main`.
+5. **Nouveau modèle de contenu** : migration, admin (hériter de `apps.core.admin_base`),
+   entrée dans le menu `config/unfold.py`, test dans `tests/test_admin.py::CONTENT_MODELS`.
+   Les droits des modérateurs suivent automatiquement (`apps/core/roles.py`).
+
+## Commandes
+
+`make demo` (base de démo + comptes), `make run`, `make test`, `make lint`, `make fmt`,
+`make ci` (avant chaque PR), `make up` (Docker : PostgreSQL + Gunicorn).
