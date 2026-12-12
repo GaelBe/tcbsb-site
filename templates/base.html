@@ -1,0 +1,81 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ club.name }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ club.tagline|default:club.name }}{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ club.name }}{% endblock %}">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <script src="{% static 'js/site.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{% url 'core:home' %}">
+        {% if club.logo %}
+          <img src="{{ club.logo.url }}" alt="{{ club.name }}" class="brand-logo">
+        {% else %}
+          <span class="brand-mark" aria-hidden="true">{% include "partials/ball.svg" %}</span>
+          <span class="brand-text"><strong>{{ club.short_name }}</strong><small>Tennis Club Bourg-Saint-Bernard</small></span>
+        {% endif %}
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="menu">
+        <span class="sr-only">Menu</span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+      <nav id="menu" class="main-nav" aria-label="Menu principal">
+        <ul>
+          {% for url_name, label in navigation %}
+            {% url url_name as nav_url %}
+            <li><a href="{{ nav_url }}"{% if request.path == nav_url or url_name != 'core:home' and nav_url in request.path %} aria-current="page"{% endif %}>{{ label }}</a></li>
+          {% endfor %}
+        </ul>
+        {% if club.tenup_url %}
+          <a class="btn btn-clay" href="{{ club.tenup_url }}" target="_blank" rel="noopener">Réserver un court</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    {% if messages %}
+      <div class="container">
+        {% for message in messages %}<div class="alert alert-{{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <p class="footer-title">{{ club.name }}</p>
+        {% if club.full_address %}<p>{{ club.address }}<br>{{ club.postal_code }} {{ club.city }}</p>{% endif %}
+      </div>
+      <div>
+        <p class="footer-title">Contact</p>
+        {% if club.phone %}<p><a href="tel:{{ club.phone|cut:' ' }}">{{ club.phone }}</a>{% if club.phone_contact %}<br><small>{{ club.phone_contact }}</small>{% endif %}</p>{% endif %}
+        {% if club.email %}<p><a href="mailto:{{ club.email }}">{{ club.email }}</a></p>{% endif %}
+      </div>
+      <div>
+        <p class="footer-title">Liens</p>
+        <ul class="footer-links">
+          {% if club.tenup_url %}<li><a href="{{ club.tenup_url }}" target="_blank" rel="noopener">Ten'Up : réserver un court</a></li>{% endif %}
+          {% if club.fft_url %}<li><a href="{{ club.fft_url }}" target="_blank" rel="noopener">Fédération Française de Tennis</a></li>{% endif %}
+          {% if club.shop_url %}<li><a href="{{ club.shop_url }}" target="_blank" rel="noopener">Boutique du club</a></li>{% endif %}
+          {% if club.facebook_url %}<li><a href="{{ club.facebook_url }}" target="_blank" rel="noopener">Facebook</a></li>{% endif %}
+          {% if club.instagram_url %}<li><a href="{{ club.instagram_url }}" target="_blank" rel="noopener">Instagram</a></li>{% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© {% now "Y" %} {{ club.name }}</span>
+      <span><a href="{% url 'core:legal' %}">Mentions légales</a> · <a href="{% url 'admin:index' %}">Espace modérateurs</a></span>
+    </div>
+  </footer>
+</body>
+</html>

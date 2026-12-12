@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero{% if club.hero_image %} hero-photo{% endif %}"{% if club.hero_image %} style="--hero: url('{{ club.hero_image.url }}')"{% endif %}>
+  <div class="container hero-inner">
+    {% if club.season %}<p class="eyebrow">Saison {{ club.season }}</p>{% endif %}
+    <h1>{{ club.name }}</h1>
+    {% if club.tagline %}<p class="lead">{{ club.tagline }}</p>{% endif %}
+    <div class="hero-actions">
+      <a class="btn btn-clay" href="{% url 'club:index' %}#tarifs">S'inscrire au club</a>
+      {% if club.tenup_url %}<a class="btn btn-ghost" href="{{ club.tenup_url }}" target="_blank" rel="noopener">Réserver un court</a>{% endif %}
+    </div>
+  </div>
+  <div class="court-lines" aria-hidden="true"></div>
+</section>
+
+{% if key_figures %}
+<section class="figures">
+  <div class="container figures-grid">
+    {% for figure in key_figures %}
+      <div class="figure"><strong>{{ figure.value }}</strong><span>{{ figure.label }}</span></div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Dernières actualités</h2>
+      <a href="{% url 'news:index' %}" class="link-arrow">Toute la vie du club →</a>
+    </div>
+    <div class="card-grid">
+      {% for article in articles %}{% include "partials/article_card.html" %}{% empty %}<p class="empty">Aucune actualité pour le moment.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-sand">
+  <div class="container split">
+    <div>
+      <h2>Les dates à retenir</h2>
+      {% include "partials/event_list.html" %}
+    </div>
+    <aside class="panel panel-navy">
+      <p class="eyebrow">École de tennis</p>
+      <h2>Apprendre et progresser, dès 4 ans</h2>
+      {% if club.teaching_intro %}<p>{{ club.teaching_intro }}</p>{% endif %}
+      {% if coach %}<p class="coach-line">Avec <strong>{{ coach.name }}</strong>{% if coach.title %}, {{ coach.title }}{% endif %}.</p>{% endif %}
+      <a class="btn btn-clay" href="{% url 'teaching:index' %}">Voir les cours</a>
+    </aside>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container cta-band">
+    <div>
+      <h2>Une question ?</h2>
+      <p>Inscriptions, cours, location de court : écrivez-nous, un membre du bureau vous répond.</p>
+    </div>
+    <a class="btn btn-navy" href="{% url 'core:contact' %}">Nous contacter</a>
+  </div>
+</section>
+{% endblock %}
