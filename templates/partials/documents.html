@@ -1,0 +1,12 @@
+{% if documents %}
+<section class="section">
+  <div class="container">
+    <h2>Documents</h2>
+    <ul class="doc-list">
+      {% for doc in documents %}
+        <li><a href="{{ doc.file.url }}" target="_blank" rel="noopener"><strong>{{ doc.title }}</strong>{% if doc.description %}<span>{{ doc.description }}</span>{% endif %}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}

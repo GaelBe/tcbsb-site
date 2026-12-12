@@ -1,0 +1,13 @@
+<article class="card article-card">
+  <a href="{{ article.get_absolute_url }}" class="card-link">
+    <div class="card-media">
+      {% if article.image %}<img src="{{ article.image.url }}" alt="{{ article.image_alt }}" loading="lazy">{% else %}<div class="card-placeholder" aria-hidden="true">{% include "partials/ball.svg" %}</div>{% endif %}
+    </div>
+    <div class="card-body">
+      <time datetime="{{ article.published_at|date:'c' }}" class="meta">{{ article.published_at|date:"j F Y" }}</time>
+      <h3>{{ article.title }}</h3>
+      <p>{{ article.excerpt|truncatechars:150 }}</p>
+      <span class="more">Lire la suite →</span>
+    </div>
+  </a>
+</article>

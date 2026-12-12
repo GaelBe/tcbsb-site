@@ -1,0 +1,68 @@
+# CI : lint, tests (PostgreSQL comme en production), construction de l'image.
+# Actions épinglées par SHA. Équivalent local : make ci
+name: ci
+
+on:
+  push:
+    branches: [develop, main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: ruff, migrations à jour
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install uv==0.11.14 && uv sync --frozen
+      - name: ruff
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: aucune migration manquante
+        run: uv run python manage.py makemigrations --check --dry-run
+        env:
+          DJANGO_DEBUG: "true"
+      - name: contrôles de sécurité de production
+        run: uv run python manage.py check --deploy --fail-level WARNING
+        env:
+          DJANGO_SECRET_KEY: ${{ github.run_id }}-ci-only-0123456789abcdefghijklmnopqrstuvwxyz
+          DJANGO_ALLOWED_HOSTS: example.org
+
+  test:
+    name: pytest (PostgreSQL)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: tcbsb
+          POSTGRES_USER: tcbsb
+          POSTGRES_PASSWORD: tcbsb
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tcbsb" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgres://tcbsb:tcbsb@localhost:5432/tcbsb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install uv==0.11.14 && uv sync --frozen
+      - run: uv run pytest --cov=apps --cov-report=term-missing:skip-covered
+
+  docker:
+    name: construction de l'image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -t tcbsb-site:ci .

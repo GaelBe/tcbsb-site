@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Le club · {{ club.name }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_header.html" with eyebrow="Le club" title="Bienvenue au "|add:club.short_name lead=club.tagline %}
+
+<section class="section">
+  <div class="container split">
+    <div class="prose">
+      <h2>Présentation</h2>
+      {{ club.about|linebreaks }}
+    </div>
+    {% if key_figures %}
+    <div class="figures-card">
+      {% for figure in key_figures %}<div class="figure"><strong>{{ figure.value }}</strong><span>{{ figure.label }}</span></div>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% if club.president_message %}
+<section class="section section-sand">
+  <div class="container">
+    <figure class="quote">
+      <h2>Le mot du président</h2>
+      <blockquote>{{ club.president_message|linebreaks }}</blockquote>
+      {% if club.president_name %}<figcaption>{{ club.president_name }}, président</figcaption>{% endif %}
+    </figure>
+  </div>
+</section>
+{% endif %}
+
+{% if board %}
+<section class="section">
+  <div class="container">
+    <h2>Le bureau</h2>
+    <ul class="people-grid">
+      {% for member in board %}
+        <li class="person">
+          {% if member.photo %}<img src="{{ member.photo.url }}" alt="" class="avatar" loading="lazy">{% else %}<span class="avatar avatar-initials" aria-hidden="true">{{ member.initials }}</span>{% endif %}
+          <strong>{{ member.full_name }}</strong>
+          <span>{{ member.role }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% if price_categories %}
+<section class="section section-sand" id="tarifs">
+  <div class="container">
+    <div class="section-head">
+      <h2>Tarifs{% if club.season %} {{ club.season }}{% endif %}</h2>
+      {% if club.tenup_url %}<a class="link-arrow" href="{{ club.tenup_url }}" target="_blank" rel="noopener">S'inscrire sur Ten'Up →</a>{% endif %}
+    </div>
+    <div class="price-grid">
+      {% for category in price_categories %}
+        <div class="price-card">
+          <h3>{{ category.name }}</h3>
+          {% if category.note %}<p class="meta">{{ category.note }}</p>{% endif %}
+          <ul>
+            {% for price in category.prices.all %}
+              <li><span><strong>{{ price.label }}</strong>{% if price.detail %}<small>{{ price.detail }}</small>{% endif %}</span><span class="amount">{{ price.amount|floatformat:"-2" }} €</span></li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if partners %}
+<section class="section">
+  <div class="container">
+    <h2>Nos partenaires</h2>
+    <ul class="partners">
+      {% for partner in partners %}
+        <li>{% if partner.url %}<a href="{{ partner.url }}" target="_blank" rel="noopener">{% endif %}{% if partner.logo %}<img src="{{ partner.logo.url }}" alt="{{ partner.name }}">{% else %}{{ partner.name }}{% endif %}{% if partner.url %}</a>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/documents.html" %}
+{% endblock %}

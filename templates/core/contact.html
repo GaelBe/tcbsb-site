@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Contact · {{ club.name }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_header.html" with eyebrow="Contact" title="Nous contacter" lead="Une question sur les inscriptions, les cours ou la vie du club ? Écrivez-nous." %}
+
+<section class="section">
+  <div class="container split split-wide">
+    <form method="post" class="form" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        {% if field.name == "website" %}
+          <div class="hp" aria-hidden="true">{{ field.label_tag }}{{ field }}</div>
+        {% elif field.name == "consent" %}
+          <div class="field field-check">{{ field }}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+        {% else %}
+          <div class="field">
+            <label for="{{ field.id_for_label }}">{{ field.label|capfirst }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+            {{ field }}
+            {% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+      <button type="submit" class="btn btn-clay">Envoyer le message</button>
+    </form>
+    <aside class="panel panel-navy">
+      <h2>Le club</h2>
+      {% if club.full_address %}<p>{{ club.address }}<br>{{ club.postal_code }} {{ club.city }}</p>
+      <p><a href="https://www.openstreetmap.org/search?query={{ club.full_address|urlencode }}" target="_blank" rel="noopener">Voir sur la carte →</a></p>{% endif %}
+      {% if club.phone %}<p><a href="tel:{{ club.phone|cut:' ' }}">{{ club.phone }}</a>{% if club.phone_contact %}<br><small>{{ club.phone_contact }}</small>{% endif %}</p>{% endif %}
+      {% if club.email %}<p><a href="mailto:{{ club.email }}">{{ club.email }}</a></p>{% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

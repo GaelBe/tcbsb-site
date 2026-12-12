@@ -1,0 +1,17 @@
+<ol class="event-list">
+  {% for event in events %}
+    <li class="event">
+      <time class="event-date" datetime="{{ event.start_date|date:'Y-m-d' }}">
+        <span class="day">{{ event.start_date|date:"j" }}</span>
+        <span class="month">{{ event.start_date|date:"M Y" }}</span>
+      </time>
+      <div>
+        <h3>{{ event.title }}</h3>
+        {% if event.time_info or event.location %}<p class="meta">{{ event.time_info }}{% if event.time_info and event.location %} · {% endif %}{{ event.location }}</p>{% endif %}
+        {% if event.description %}<p>{{ event.description }}</p>{% endif %}
+      </div>
+    </li>
+  {% empty %}
+    <li class="empty">Aucun événement à venir pour le moment.</li>
+  {% endfor %}
+</ol>
