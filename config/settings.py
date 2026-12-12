@@ -105,6 +105,9 @@ DATABASES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Comportement de Django 6 : les URL saisies sans schéma sont en https.
+FORMS_URLFIELD_ASSUME_HTTPS = True
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {
@@ -169,6 +172,10 @@ if not DEBUG:
     SECURE_HSTS_PRELOAD = False
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
+# HSTS preload volontairement désactivé : l'inscription sur la liste des navigateurs
+# est quasi irréversible et engage tous les sous-domaines ; à décider plus tard.
+SILENCED_SYSTEM_CHECKS = ["security.W021"]
 
 LOGGING = {
     "version": 1,

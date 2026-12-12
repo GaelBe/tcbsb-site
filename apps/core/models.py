@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.db import models
+from django.utils import timezone
 
 MAX_UPLOAD_MB = 5
 
@@ -88,8 +89,12 @@ class ClubSettings(TimeStampedModel):
         return self.name
 
     def save(self, *args, **kwargs) -> None:
-        # Fiche unique : toujours la ligne n°1.
+        # Fiche unique : toujours la ligne n°1. Une instance neuve remplace la
+        # fiche existante en conservant sa date de création.
         self.pk = 1
+        if self.created_at is None:
+            existing = ClubSettings.objects.filter(pk=1).values_list("created_at", flat=True).first()
+            self.created_at = existing or timezone.now()
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
