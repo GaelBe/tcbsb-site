@@ -1,0 +1,40 @@
+# Ouvre une PR quand une dépendance a une nouvelle version.
+# Les PR visent develop : tout passe par develop avant main.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: "/"
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      # Correctifs et versions mineures regroupés en une seule PR
+      python-minor:
+        update-types: ["minor", "patch"]
+    ignore:
+      # Django reste sur la LTS 5.2 ; le passage à une nouvelle LTS se décide à la main.
+      - dependency-name: django
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    target-branch: develop
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: "/"
+    target-branch: develop
+    schedule:
+      interval: weekly
+    ignore:
+      # Changer de version de Python (3.12 → 3.13…) se décide à la main.
+      - dependency-name: python
+        update-types: ["version-update:semver-minor"]
+  - package-ecosystem: docker-compose
+    directory: "/"
+    target-branch: develop
+    schedule:
+      interval: weekly
+    ignore:
+      # Une version majeure de PostgreSQL demande une migration des données.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
